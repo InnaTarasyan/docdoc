@@ -1,0 +1,47 @@
+version: '3.8'
+
+services:
+  app:
+    build:
+      context: ..
+      dockerfile: docker/php/Dockerfile
+    container_name: docdoc_app
+    working_dir: /var/www
+    volumes:
+      - ../:/var/www
+    networks:
+      - docdoc_network
+
+  nginx:
+    image: nginx:latest
+    container_name: docdoc_nginx
+    ports:
+      - "9090:80"
+    volumes:
+      - ../:/var/www
+      - ./nginx/default.conf:/etc/nginx/conf.d/default.conf
+    depends_on:
+      - app
+    networks:
+      - docdoc_network
+
+  db:
+    image: mysql:8.0
+    container_name: docdoc_db
+    ports:
+      - "3303:3306"
+    environment:
+      MYSQL_DATABASE: docdoc
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_USER: user
+      MYSQL_PASSWORD: password
+    volumes:
+      - db_data:/var/lib/mysql
+    networks:
+      - docdoc_network
+
+volumes:
+  db_data:
+
+networks:
+  docdoc_network:
